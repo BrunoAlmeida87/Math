@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matemática Visual — Matrizes</title>
+  <meta name="description" content="Estude matemática visualmente: transformações lineares, autovalores, autovetores, determinante, multiplicação de matrizes e SVD com gráficos interativos.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>▦</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">∑</span>
+      <div>
+        <h1>Matemática Visual</h1>
+        <p>Entenda os conceitos vendo-os acontecer</p>
+      </div>
+    </div>
+    <nav class="main-tabs" aria-label="Assuntos">
+      <button class="main-tab active" type="button">Matrizes</button>
+      <button class="main-tab" type="button" disabled title="Em breve">Vetores <small>em breve</small></button>
+      <button class="main-tab" type="button" disabled title="Em breve">Funções <small>em breve</small></button>
+      <button class="main-tab" type="button" disabled title="Em breve">Cálculo <small>em breve</small></button>
+      <button class="main-tab" type="button" disabled title="Em breve">Trigonometria <small>em breve</small></button>
+      <button class="main-tab" type="button" disabled title="Em breve">Probabilidade <small>em breve</small></button>
+    </nav>
+  </header>
+
+  <nav class="sub-tabs" aria-label="Tópicos de matrizes">
+    <button type="button" data-sub="sec-transformacoes" class="active"><span>1</span>Transformações</button>
+    <button type="button" data-sub="sec-matriz-vetor"><span>2</span>Matriz × Vetor</button>
+    <button type="button" data-sub="sec-autovalores"><span>3</span>Autovalores e Autovetores</button>
+    <button type="button" data-sub="sec-multiplicacao"><span>4</span>Multiplicação</button>
+    <button type="button" data-sub="sec-determinante"><span>5</span>Determinante, Inversa e Posto</button>
+    <button type="button" data-sub="sec-decomposicao"><span>6</span>SVD e Diagonalização</button>
+    <button type="button" data-sub="sec-calculadora"><span>7</span>Calculadora n×n</button>
+    <button type="button" data-sub="sec-desafios"><span>8</span>Desafios</button>
+    <button type="button" data-sub="sec-teoria"><span>9</span>Resumo teórico</button>
+  </nav>
+
+  <main>
+    <!-- ======================= 1. TRANSFORMAÇÕES ======================= -->
+    <section class="sub active" id="sec-transformacoes">
+      <div class="intro">
+        <h2>Matrizes são transformações do plano</h2>
+        <p>Uma matriz 2×2 diz <b>para onde vão os vetores-base</b>: a 1ª coluna é o destino de
+          <b class="ti">î = (1, 0)</b> e a 2ª coluna é o destino de <b class="tj">ĵ = (0, 1)</b>.
+          Como a transformação é <i>linear</i>, a grade inteira acompanha: linhas continuam retas, paralelas e igualmente espaçadas, e a origem fica parada.
+          <b>Arraste as pontas</b> de î e ĵ ou edite os números.</p>
+      </div>
+      <div class="layout">
+        <div class="plane-wrap"><canvas id="cv-tr"></canvas>
+          <div class="legend"><span class="ti">● î → coluna 1</span><span class="tj">● ĵ → coluna 2</span><span class="tx">● x</span><span class="tax">● A·x</span></div>
+        </div>
+        <aside class="panel">
+          <div class="row"><div id="ed-tr"></div></div>
+          <div id="pre-tr"></div>
+          <div class="anim">
+            <button type="button" class="btn primary" id="play-tr">▶ Animar</button>
+            <input type="range" id="t-tr" min="0" max="1" step="0.001" value="1" aria-label="Progresso da transformação">
+            <span class="tval" id="tv-tr">t = 1</span>
+          </div>
+          <div class="toggles">
+            <label><input type="checkbox" id="tg-tr-orig" checked> Grade original</label>
+            <label><input type="checkbox" id="tg-tr-grid" checked> Grade transformada</label>
+            <label><input type="checkbox" id="tg-tr-sq" checked> Quadrado unitário (área = det)</label>
+            <label><input type="checkbox" id="tg-tr-circ"> Círculo unitário</label>
+            <label><input type="checkbox" id="tg-tr-f" checked> Figura "F"</label>
+            <label><input type="checkbox" id="tg-tr-eig"> Autovetores</label>
+            <label><input type="checkbox" id="tg-tr-x"> Vetor x</label>
+          </div>
+          <div class="info" id="info-tr"></div>
+        </aside>
+      </div>
+      <div class="cards">
+        <div class="card"><h4>Por que só as colunas importam?</h4>
+          <p>Todo vetor é combinação de î e ĵ: <code>x = x₁·î + x₂·ĵ</code>. Linearidade garante <code>A·x = x₁·(A·î) + x₂·(A·ĵ)</code>. Saber para onde vão î e ĵ é saber tudo.</p></div>
+        <div class="card"><h4>Determinante</h4>
+          <p>O quadrado azul tem área 1. Depois da transformação, sua área vira <b>|det A|</b>. Se ficar laranja, o det é negativo: o plano foi “virado” (veja o F espelhado).</p></div>
+        <div class="card"><h4>Autovetores</h4>
+          <p>Ligue <i>Autovetores</i>: são as retas que <b>não giram</b> — os vetores sobre elas só são esticados/encolhidos pelo fator λ (autovalor).</p></div>
+      </div>
+    </section>
+
+    <!-- ======================= 2. MATRIZ × VETOR ======================= -->
+    <section class="sub" id="sec-matriz-vetor">
+      <div class="intro">
+        <h2>Multiplicar matriz por vetor</h2>
+        <p><b>A·x</b> é uma <b>combinação linear das colunas</b> de A com pesos x₁ e x₂: ande x₁ vezes a
+          <b class="ti">coluna 1</b> e depois x₂ vezes a <b class="tj">coluna 2</b>. Arraste o vetor
+          <b class="tx">x</b> (amarelo) e veja o caminho até <b class="tax">A·x</b>.</p>
+      </div>
+      <div class="layout">
+        <div class="plane-wrap"><canvas id="cv-mv"></canvas>
+          <div class="legend"><span class="tx">● x (entrada)</span><span class="ti">● x₁·col₁</span><span class="tj">● x₂·col₂</span><span class="tax">● A·x (saída)</span></div>
+        </div>
+        <aside class="panel">
+          <div class="row"><div id="ed-mv"></div>
+            <div class="vec-edit">
+              <span class="mat-name">x =</span>
+              <span class="mat edit" style="grid-template-columns:auto">
+                <input type="number" step="0.1" id="mv-x1" class="cx" aria-label="x1">
+                <input type="number" step="0.1" id="mv-x2" class="cx" aria-label="x2">
+              </span>
+            </div>
+          </div>
+          <div id="pre-mv"></div>
+          <div class="toggles">
+            <label><input type="checkbox" id="tg-mv-grid" checked> Grade transformada</label>
+            <label><input type="checkbox" id="tg-mv-par" checked> Paralelogramo</label>
+            <label><input type="checkbox" id="tg-mv-in" checked> Caminho de x na grade original</label>
+          </div>
+          <div class="info" id="info-mv"></div>
+        </aside>
+      </div>
+      <div class="cards">
+        <div class="card"><h4>Visão por colunas</h4><p>A·x = x₁·(coluna 1) + x₂·(coluna 2). É a visão geométrica: o resultado está no <b>espaço coluna</b> (imagem) de A.</p></div>
+        <div class="card"><h4>Visão por linhas</h4><p>Cada coordenada de A·x é um <b>produto escalar</b> de uma linha de A com x. É a visão “de conta”, útil para calcular.</p></div>
+        <div class="card"><h4>Mesmas coordenadas, outra grade</h4><p>O vetor A·x tem, na grade transformada, exatamente as coordenadas (x₁, x₂) que x tinha na grade original.</p></div>
+      </div>
+    </section>
+
+    <!-- ======================= 3. AUTOVALORES ======================= -->
+    <section class="sub" id="sec-autovalores">
+      <div class="intro">
+        <h2>Autovalores e autovetores</h2>
+        <p>Um <b>autovetor</b> v é um vetor cuja direção <b>não muda</b> quando aplicamos A: <code>A·v = λ·v</code>.
+          O número <b>λ</b> é o <b>autovalor</b> (quanto o vetor é esticado; se λ &lt; 0, ele inverte o sentido).
+          Gire o vetor <b class="tx">x</b> e procure as direções em que <b class="tax">A·x</b> fica na mesma reta — elas brilham!</p>
+      </div>
+      <div class="layout">
+        <div class="plane-wrap"><canvas id="cv-ev"></canvas>
+          <div class="legend"><span class="tx">● x</span><span class="tax">● A·x</span><span class="te">● autovetores</span></div>
+        </div>
+        <aside class="panel">
+          <div class="row"><div id="ed-ev"></div></div>
+          <div id="pre-ev"></div>
+          <div class="anim">
+            <button type="button" class="btn primary" id="sweep-ev">⟳ Varrer direções</button>
+            <span class="tval" id="ang-ev"></span>
+          </div>
+          <div class="toggles">
+            <label><input type="checkbox" id="tg-ev-lines"> Mostrar autovetores</label>
+            <label><input type="checkbox" id="tg-ev-field" checked> Campo de vetores do círculo</label>
+            <label><input type="checkbox" id="tg-ev-ell" checked> Imagem do círculo (elipse)</label>
+            <label><input type="checkbox" id="tg-ev-grid"> Grade transformada</label>
+          </div>
+          <div class="info" id="info-ev"></div>
+        </aside>
+      </div>
+      <div class="layout two">
+        <div class="card big">
+          <h3>Polinômio característico</h3>
+          <p class="muted">Os autovalores são as raízes de <code>p(λ) = det(A − λI) = λ² − tr(A)·λ + det(A)</code>. Onde a parábola cruza o eixo estão os λ. Se não cruza, os autovalores são complexos (a matriz “gira”).</p>
+          <div class="plane-wrap small"><canvas id="cv-cp"></canvas></div>
+          <div id="steps-ev" class="steps"></div>
+        </div>
+        <div class="card big">
+          <h3>Método da potência</h3>
+          <p class="muted">Aplique A repetidamente a um vetor qualquer (normalizando a cada passo). Ele gira até se alinhar com o autovetor de <b>maior |λ|</b>. É assim que o PageRank do Google funciona!</p>
+          <div class="plane-wrap small"><canvas id="cv-pw"></canvas></div>
+          <div class="anim">
+            <button type="button" class="btn primary" id="pw-step">Aplicar A</button>
+            <button type="button" class="btn" id="pw-auto">▶ Auto</button>
+            <button type="button" class="btn" id="pw-reset">Reiniciar</button>
+          </div>
+          <div id="pw-info" class="steps"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 4. MULTIPLICAÇÃO ======================= -->
+    <section class="sub" id="sec-multiplicacao">
+      <div class="intro">
+        <h2>Multiplicação de matrizes = composição de transformações</h2>
+        <p><b>A·B</b> significa “aplique <b>B primeiro</b>, depois <b>A</b>” (lê-se da direita para a esquerda, como funções: f(g(x))).
+          Compare os dois lados: em geral <b>AB ≠ BA</b> — a ordem importa!</p>
+      </div>
+      <div class="row editors">
+        <div class="ed-block"><div id="ed-ma"></div><select id="sel-ma" aria-label="Matriz A pré-definida"></select></div>
+        <div class="ed-block"><div id="ed-mb"></div><select id="sel-mb" aria-label="Matriz B pré-definida"></select></div>
+        <div class="anim grow">
+          <button type="button" class="btn primary" id="play-mm">▶ Animar</button>
+          <input type="range" id="t-mm" min="0" max="2" step="0.001" value="2" aria-label="Progresso">
+          <span class="tval" id="tv-mm"></span>
+        </div>
+      </div>
+      <div class="layout two">
+        <div class="card big"><h3>A·B — primeiro B, depois A</h3><div class="plane-wrap mid"><canvas id="cv-ab"></canvas></div><div id="lbl-ab" class="center"></div></div>
+        <div class="card big"><h3>B·A — primeiro A, depois B</h3><div class="plane-wrap mid"><canvas id="cv-ba"></canvas></div><div id="lbl-ba" class="center"></div></div>
+      </div>
+      <div class="card big">
+        <h3>Linha × coluna (passe o mouse sobre o resultado)</h3>
+        <div id="prod-mm" class="prod"></div>
+        <div id="prod-exp" class="steps"></div>
+        <div id="prod-props" class="steps"></div>
+      </div>
+    </section>
+
+    <!-- ======================= 5. DETERMINANTE ======================= -->
+    <section class="sub" id="sec-determinante">
+      <div class="intro">
+        <h2>Determinante, inversa, posto e núcleo</h2>
+        <p>O <b>determinante</b> é o fator pelo qual as <b>áreas</b> são multiplicadas. Quando det = 0 o plano é achatado numa reta (ou ponto):
+          informação é perdida e <b>não existe inversa</b>. A <b>inversa A⁻¹</b> é a transformação que desfaz A.</p>
+      </div>
+      <div class="layout">
+        <div class="plane-wrap"><canvas id="cv-dt"></canvas>
+          <div class="legend"><span class="ti">● î</span><span class="tj">● ĵ</span><span class="te">● núcleo</span><span class="tc">● imagem</span></div>
+        </div>
+        <aside class="panel">
+          <div class="row"><div id="ed-dt"></div></div>
+          <div id="pre-dt"></div>
+          <div class="anim">
+            <button type="button" class="btn primary" id="play-dt">▶ A e depois A⁻¹</button>
+            <input type="range" id="t-dt" min="0" max="2" step="0.001" value="1" aria-label="Progresso">
+            <span class="tval" id="tv-dt"></span>
+          </div>
+          <div class="toggles">
+            <label><input type="checkbox" id="tg-dt-circ" checked> Círculo (área π → π·|det|)</label>
+            <label><input type="checkbox" id="tg-dt-sq" checked> Quadrado unitário</label>
+            <label><input type="checkbox" id="tg-dt-ker" checked> Núcleo e imagem</label>
+          </div>
+          <div class="info" id="info-dt"></div>
+        </aside>
+      </div>
+      <div class="cards">
+        <div class="card"><h4>det(A) = ad − bc</h4><p>É a área (com sinal) do paralelogramo formado pelas colunas. Propriedade-chave: <code>det(AB) = det(A)·det(B)</code> — áreas se multiplicam ao compor.</p></div>
+        <div class="card"><h4>Posto (rank)</h4><p>Dimensão da imagem: 2 = cobre o plano, 1 = achata numa reta, 0 = tudo vai para a origem. <b>Teorema do posto:</b> posto + dim(núcleo) = 2.</p></div>
+        <div class="card"><h4>Núcleo (kernel)</h4><p>Conjunto dos vetores que A leva para <b>0</b>. Se det ≠ 0, só o vetor nulo. Se det = 0, uma reta inteira colapsa — por isso não dá para desfazer.</p></div>
+      </div>
+    </section>
+
+    <!-- ======================= 6. DECOMPOSIÇÕES ======================= -->
+    <section class="sub" id="sec-decomposicao">
+      <div class="intro">
+        <h2>Decompondo uma matriz em passos simples</h2>
+        <p>Toda matriz é <b>rotação → esticamento → rotação</b> (SVD: <code>A = U·Σ·Vᵀ</code>). E se A tiver dois autovetores independentes,
+          ela é <b>mudar para a base de autovetores → escalar → voltar</b> (diagonalização: <code>A = P·D·P⁻¹</code>).</p>
+      </div>
+      <div class="layout">
+        <div class="plane-wrap"><canvas id="cv-dc"></canvas>
+          <div class="legend" id="lg-dc"></div>
+        </div>
+        <aside class="panel">
+          <div class="seg" role="radiogroup">
+            <button type="button" class="active" data-mode="svd">SVD</button>
+            <button type="button" data-mode="eig">Diagonalização</button>
+          </div>
+          <div class="row"><div id="ed-dc"></div></div>
+          <div id="pre-dc"></div>
+          <div class="anim">
+            <button type="button" class="btn primary" id="play-dc">▶ Animar</button>
+            <input type="range" id="t-dc" min="0" max="3" step="0.001" value="3" aria-label="Progresso">
+          </div>
+          <div class="stage-btns" id="stg-dc"></div>
+          <div class="info" id="info-dc"></div>
+        </aside>
+      </div>
+      <div class="cards">
+        <div class="card"><h4>Valores singulares σ</h4><p>O círculo unitário vira uma <b>elipse</b>. Os semi-eixos têm comprimentos σ₁ ≥ σ₂ (valores singulares). σ₁ é o máximo que A estica um vetor; |det A| = σ₁·σ₂.</p></div>
+        <div class="card"><h4>Aplicações do SVD</h4><p>Compressão de imagens, PCA (análise de componentes principais), sistemas de recomendação, pseudo-inversa e mínimos quadrados.</p></div>
+        <div class="card"><h4>Teorema espectral</h4><p>Se A é <b>simétrica</b>, os autovetores são perpendiculares e P é uma rotação: <code>A = Q·Λ·Qᵀ</code>. Nesse caso SVD e diagonalização praticamente coincidem.</p></div>
+      </div>
+    </section>
+
+    <!-- ======================= 7. CALCULADORA ======================= -->
+    <section class="sub" id="sec-calculadora">
+      <div class="intro">
+        <h2>Calculadora de matrizes n×n</h2>
+        <p>Operações para matrizes de qualquer tamanho até 6×6, com <b>passo a passo</b> do escalonamento (eliminação de Gauss-Jordan).</p>
+      </div>
+      <div class="calc">
+        <div class="calc-mat">
+          <div class="calc-head"><b>A</b>
+            <label>linhas <select id="ca-r"></select></label>
+            <label>colunas <select id="ca-c"></select></label>
+            <button type="button" class="btn small" data-fill="A">aleatória</button>
+          </div>
+          <div id="ca-grid" class="calc-grid"></div>
+        </div>
+        <div class="calc-mat">
+          <div class="calc-head"><b>B</b>
+            <label>linhas <select id="cb-r"></select></label>
+            <label>colunas <select id="cb-c"></select></label>
+            <button type="button" class="btn small" data-fill="B">aleatória</button>
+          </div>
+          <div id="cb-grid" class="calc-grid"></div>
+        </div>
+      </div>
+      <div class="calc-ops">
+        <button type="button" class="btn" data-op="add">A + B</button>
+        <button type="button" class="btn" data-op="sub">A − B</button>
+        <button type="button" class="btn" data-op="mul">A · B</button>
+        <button type="button" class="btn" data-op="mulba">B · A</button>
+        <button type="button" class="btn" data-op="scal">k · A</button>
+        <button type="button" class="btn" data-op="tr">Aᵀ</button>
+        <button type="button" class="btn" data-op="det">det(A)</button>
+        <button type="button" class="btn" data-op="inv">A⁻¹</button>
+        <button type="button" class="btn" data-op="rank">posto(A)</button>
+        <button type="button" class="btn" data-op="rref">Escalonar A</button>
+        <button type="button" class="btn" data-op="trace">traço(A)</button>
+        <button type="button" class="btn" data-op="pow">Aⁿ</button>
+        <button type="button" class="btn" data-op="eig">Autovalores de A</button>
+        <button type="button" class="btn" data-op="solve">Resolver A·x = b</button>
+        <label class="kfield">k / n = <input type="number" id="calc-k" value="2" step="1"></label>
+        <label class="kfield"><input type="checkbox" id="calc-frac" checked> frações</label>
+      </div>
+      <div id="calc-out" class="calc-out"></div>
+    </section>
+
+    <!-- ======================= 8. DESAFIOS ======================= -->
+    <section class="sub" id="sec-desafios">
+      <div class="intro">
+        <h2>Desafios: descubra a matriz</h2>
+        <p>Arraste <b class="ti">î</b> e <b class="tj">ĵ</b> até a figura colorida coincidir com o <b>contorno tracejado</b>. Os pontos se encaixam em valores inteiros e meios.</p>
+      </div>
+      <div class="layout">
+        <div class="plane-wrap"><canvas id="cv-ch"></canvas></div>
+        <aside class="panel">
+          <div class="level" id="ch-level"></div>
+          <p id="ch-text" class="challenge-text"></p>
+          <div class="row"><div id="ed-ch"></div></div>
+          <div id="ch-status" class="status"></div>
+          <div class="anim">
+            <button type="button" class="btn" id="ch-prev">◀ Anterior</button>
+            <button type="button" class="btn" id="ch-hint">Dica</button>
+            <button type="button" class="btn" id="ch-reset">Recomeçar</button>
+            <button type="button" class="btn primary" id="ch-next">Próximo ▶</button>
+          </div>
+          <div id="ch-hint-text" class="steps"></div>
+          <div class="progress" id="ch-progress"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================= 9. TEORIA ======================= -->
+    <section class="sub" id="sec-teoria">
+      <div class="intro">
+        <h2>Resumo teórico</h2>
+        <p>Os principais conceitos de matrizes num só lugar. Clique nos links para ver cada ideia em ação.</p>
+      </div>
+      <div class="theory" id="theory"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Matemática Visual · inspirado em <a href="https://www.3blue1brown.com/topics/linear-algebra" target="_blank" rel="noopener">Essence of Linear Algebra (3Blue1Brown)</a>,
+      <a href="https://setosa.io/ev/eigenvectors-and-eigenvalues/" target="_blank" rel="noopener">Setosa</a> e
+      <a href="https://www.geogebra.org/" target="_blank" rel="noopener">GeoGebra</a>.</p>
+  </footer>
+
+  <script src="js/linalg.js"></script>
+  <script src="js/plane.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/sec-transform.js"></script>
+  <script src="js/sec-matvec.js"></script>
+  <script src="js/sec-eigen.js"></script>
+  <script src="js/sec-multiply.js"></script>
+  <script src="js/sec-det.js"></script>
+  <script src="js/sec-decomp.js"></script>
+  <script src="js/sec-calc.js"></script>
+  <script src="js/sec-challenge.js"></script>
+  <script src="js/sec-theory.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
